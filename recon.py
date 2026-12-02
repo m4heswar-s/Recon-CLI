@@ -1,5 +1,10 @@
 from dotenv import load_dotenv
 import httpx
+from rich.console import Console
+from rich.panel import Panel
+from rich.align import Align
+from rich.progress_bar import ProgressBar
+from rich import box
 
 import argparse
 import socket
@@ -12,6 +17,26 @@ async def send_request(client, url, params, headers):
     result.raise_for_status()
     return result.json()
 
+def render_report(task, ip, domain):
+    result = [t.result() for t in task]
+
+    heading_txt = f"[bold][magenta]RECON REPORT[/magenta]: [cyan]{domain}[/cyan] --> [bright_white]{ip}[/bright_white][/bold]"
+    report_heading = Panel(
+        Align.center(heading_txt),
+        border_style="white",
+        box=box.DOUBLE,
+        padding=0,
+        width=95
+    )
+    bar = ProgressBar(total=100, completed=result[1]['data']['abuseConfidenceScore'], width=20)
+    console = Console()
+    console.print(report_heading)
+    console.print(f"[bold][red underline]NETWORK & GEO[/red underline] >>[/bold]")
+    console.print(f"🔹 [bold]ASN / Org[/bold] → {result[0]['asn']} ({result[0]['as_name']})")
+    console.print(f"🔹 [bold]Location[/bold] → {result[0]['country']} ({result[0]['country_code']})")
+    console.print(f"🔹 [bold]Usage[/bold] → {result[1]['data']['usageType']}")
+    console.print(f"🔹 [bold]ISP / Dom[/bold] → {result[0]['as_name']} ({result[0]['as_domain']})")
+    console.print()
 
 async def main():
     parser = argparse.ArgumentParser(description="OSINT Tool")
@@ -66,9 +91,7 @@ async def main():
                 headers = request_detail["headers"]
                 task.append(tg.create_task(send_request(client, url, params, headers)))
 
-    for t in task:
-        print(t.result())
-        print("\n")
+    render_report(task, ip4_address, domain_name)
 
 
 if __name__ == "__main__":
