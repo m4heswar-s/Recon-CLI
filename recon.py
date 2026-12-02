@@ -36,7 +36,17 @@ def render_report(task, ip, domain):
     console.print(f"🔹 [bold]Location[/bold] → {result[0]['country']} ({result[0]['country_code']})")
     console.print(f"🔹 [bold]Usage[/bold] → {result[1]['data']['usageType']}")
     console.print(f"🔹 [bold]ISP / Dom[/bold] → {result[0]['as_name']} ({result[0]['as_domain']})")
+    console.print()    
+    console.print(f"[bold][red underline]REPUTATION & THREATS[/red underline] >>[/bold]")
+    console.print(f"🔹 [bold]Abuse Score[/bold] → ",end="")
+    console.print(bar)
+    console.print(f" {result[1]['data']['abuseConfidenceScore']} %")
+    console.print(f"🔹 [bold]VT Stats[/bold] → {result[2]["data"]["attributes"]["last_analysis_stats"]["malicious"]} malicious | {result[2]["data"]["attributes"]["last_analysis_stats"]["suspicious"]} suspicious | {result[2]["data"]["attributes"]["last_analysis_stats"]["harmless"]} harmless")
+    console.print(f"🔹 [bold]VT Rep[/bold] → +{result[2]['data']['attributes']["reputation"]}")
+    console.print(f"🔹 [bold]Tor[/bold] → {"Yes" if result[1]['data']['isTor'] else "No"}")
+    console.print(f"🔹 [bold]Reports[/bold] → {result[1]['data']['totalReports']} (last: {result[1]['data']['lastReportedAt'][:10]})")
     console.print()
+
 
 async def main():
     parser = argparse.ArgumentParser(description="OSINT Tool")
